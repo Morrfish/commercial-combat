@@ -340,7 +340,9 @@
       let asked = false;
       for (let i = picks.length; i < decs.length; i++) {
         const d = decs[i];
-        if (d.ids.length <= d.n || AUTO) { picks.push(d.chosen); continue; }
+        // an order choice (put cards back in any order) is asked even though every card is "picked"
+        const isOrder = d.label === 'order' && d.ids.length > 1;
+        if ((d.ids.length <= d.n && !isOrder) || AUTO) { picks.push(d.chosen); continue; }
         const outcomes = {};
         let distinct = new Set();
         if (d.n === 1) {
@@ -362,7 +364,8 @@
     grave: 'Choose a card from your graveyard', anygrave: 'Choose an Animal from either graveyard', take: 'Choose a card to put into your hand',
     discard: 'Choose a card to discard', bottom: 'Choose a card to put on the bottom of your deck', return: 'Choose cards from your hand to put into your deck',
     copy: 'Choose whose printed Attack to copy', search: 'Choose a Legendary to put into your hand', hand: 'Choose a character from your hand to put into play',
-    copymod: 'Choose a modifier to copy'
+    copymod: 'Choose a modifier to copy',
+    order: 'Put these cards back in the order you want'
   };
   function askChoice(d, title, outcomes) {
     return new Promise(resolve => {
@@ -371,8 +374,12 @@
       const plural = d.n > 1 ? ` (${d.n})` : '';
       let what = CHOICE_TEXT[d.label] || 'Make a choice';
       if (d.info && d.info.cat && (d.label === 'ally' || d.label === 'enemy')) what += ` — ${d.info.cat}`;
-      n.appendChild(el('h2', null, esc(what + plural)));
+      const isOrder = d.label === 'order';
+      n.appendChild(el('h2', null, esc(what + (isOrder ? '' : plural))));
       n.appendChild(el('p', 'muted', esc(title)));
+      if (isOrder) n.appendChild(el('p', null, `These are the top ${d.ids.length} cards of your ${d.info && d.info.deck === 'modifier' ? 'modifier' : 'character'} deck. ` +
+        'Click them in the order you want them, <b>1 = top card</b>. Click a numbered card to take it out and redo it.'));
+      else if (d.label === 'bottom' && d.info && d.info.deck === 'modifier') n.appendChild(el('p', null, 'These are the top cards of your modifier deck. The one you choose goes to the bottom; you put the rest back next.'));
       const row = el('div', 'row'); n.appendChild(row);
       const f = el('div', 'foot');
       const cancel = el('button', 'btn ghost', 'Cancel'); const ok = el('button', 'btn', 'Confirm');
@@ -385,6 +392,7 @@
           const illegal = d.n === 1 && outcomes && outcomes[id] === null;
           if (illegal) { node.classList.add('dim'); node.title = 'Not a legal choice'; }
           if (chosen.includes(id)) node.classList.add('sel-ally');
+          if (isOrder && chosen.includes(id)) node.appendChild(el('div', 'ordernum', chosen.indexOf(id) + 1));
           node.onclick = () => {
             showDetail(isUnit ? { type: 'unit', key: id } : { type: 'mod', key: id });
             if (illegal) return toast('That one isn\'t a legal choice.');
@@ -398,8 +406,12 @@
       };
       cancel.onclick = () => { closeModal(); resolve(null); };
       ok.onclick = () => { closeModal(); resolve(chosen.slice()); };
-      // start with the suggested pick selected
-      for (const id of d.chosen) if (!(outcomes && outcomes[id] === null)) chosen.push(id);
+      // start with the suggested pick selected (an order starts empty, with a button for the suggested order)
+      if (isOrder) {
+        const sug = el('button', 'btn ghost', 'Suggested order');
+        sug.onclick = () => { chosen.length = 0; chosen.push(...d.chosen); draw(); };
+        f.insertBefore(sug, ok);
+      } else for (const id of d.chosen) if (!(outcomes && outcomes[id] === null)) chosen.push(id);
       draw(); openModal(n, false);
     });
   }

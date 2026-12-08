@@ -122,6 +122,21 @@
       return out;
     }
     pickOne(label, ids, info) { return this.pick(label, ids, 1, info)[0]; }
+    /* "Look at the top three cards of your modifier deck and return them in your chosen order"
+       (scout modifiers, Open Ledger). With the signature bonus one of them may go to the bottom first.
+       The player chooses; the defaults are the reference engine's own order, so the bot is unchanged. */
+    orderModTop(p, toBottom) {
+      const a = this.ps[p];
+      let top = sortDesc(a.mdeck.slice(0, 3), x => [-M[x].cost]); const rest = a.mdeck.slice(top.length);
+      let bottom = [];
+      if (toBottom && a.mdeck.length > 1) {
+        const def = top[Math.min(2, top.length - 1)];
+        const b = this.pickOne('bottom', [def, ...top.filter(x => x !== def)], { deck: 'modifier' });
+        bottom = [b]; top = top.filter(x => x !== b);
+      }
+      if (top.length > 1) top = this.pick('order', top, top.length, { deck: 'modifier' });
+      a.mdeck = top.concat(rest, bottom);
+    }
     field(p) { return this.ps[p].field.map(u => this.units[u]); }
     draw(p, n = 1, mod = false) {
       const a = this.ps[p]; const deck = mod ? a.mdeck : a.deck; const hand = mod ? a.mhand : a.hand;
@@ -457,7 +472,8 @@
           else if (!chosen && s.leave_failure) { /* leave deck unchanged */ }
           else a.deck = rest.concat(top);
         } else if (s.order) {
-          top = sortDesc(top, x => [this.unit_value(x)]);
+          // The player puts the looked-at cards back in the order they choose (default: the bot's order).
+          top = this.pick('order', sortDesc(top, x => [this.unit_value(x)]), top.length, { deck: 'character' });
           a.deck = ([2, 3].includes(s.n) || u.cid === 161) ? top.slice(0, 1).concat(rest, top.slice(1)) : top.concat(rest);
         }
         this.changed++; return true;
@@ -656,11 +672,8 @@
           if (bonus) mark(foe, 'ex', 5, true);
         } else if (mech === 'scout') {
           if (!a.mdeck.length) return false;
-          const top = a.mdeck.slice(0, 3); a.mdeck.splice(0, 3, ...sortDesc(top, x => [-M[x].cost]));
-          if (bonus) {
-            if (a.mdeck.length > 1) a.mdeck.push(a.mdeck.splice(Math.min(2, a.mdeck.length - 1), 1)[0]);
-            const named = this.field(p).find(u => u.cid === paired); mark(named, 'g', 5, true);
-          }
+          this.orderModTop(p, bonus);
+          if (bonus) { const named = this.field(p).find(u => u.cid === paired); mark(named, 'g', 5, true); }
         } else if (mech === 'tax') {
           if (!foe) return false;
           mark(foe, 'tax', bonus ? 4 : 2, null, null, this.turn + 1);
@@ -833,7 +846,7 @@
           this.ctx.d = maxBy(choices, u => hp(u) + this.guard_value(u, foe)).uid; this.ctx.redirected = true;
         } else if (name === 'Open Ledger') {
           if (!a.mdeck.length) return false;
-          a.mdeck.splice(0, 3, ...sortDesc(a.mdeck.slice(0, 3), x => [-M[x].cost]));
+          this.orderModTop(p, false);
         } else if (name === 'Cold Snap') {
           if (!foe) return false;
           mark(foe, 'block_bonus', true, true);

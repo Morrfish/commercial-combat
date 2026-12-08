@@ -392,6 +392,9 @@ button { font: inherit; color: inherit; }
 #battle { background-size: cover; background-position: center; }
 
 .codebox { display: flex; flex-direction: column; gap: 6px; }
+.ordernum { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 8; width: 44px; height: 44px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bangers', cursive; font-size: 28px;
+  background: radial-gradient(#ffe39a, #e09a1b); color: #2a1600; border: 3px solid #2a1600; box-shadow: 0 3px 10px rgba(0,0,0,.6); pointer-events: none; }
 .opthead { margin: 16px 0 2px; font-family: 'Bangers', cursive; font-size: 22px; letter-spacing: .05em; color: var(--gold2); font-weight: 400; }
 .coderow { display: flex; gap: 8px; }
 .coderow input { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0b1d1d;
