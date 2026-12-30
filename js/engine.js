@@ -780,7 +780,7 @@
             const before = this.attack_value(foe, ally, false); mark(foe, 'ap', 10); mark(ally, 'a', Math.max(0, before - this.attack_value(foe, ally, false))); bonus = true;
           }
         } else if (mid === 'M008' || mid === 'M013') {
-          const ready = mid === 'M013' || (!base_only && this.field(p).some(u => card(u).name === 'Barron BonBoo'));
+          const ready = mid === 'M013' || (!base_only && this.field(p).some(u => card(u).name === 'Baron VonBoo'));
           if (!this.control(p, foe, null, ready, mid === 'M013' ? 5 : 10)) return false;
           if (mid === 'M008' && ready) bonus = true;
         } else if (mid === 'M009') {
