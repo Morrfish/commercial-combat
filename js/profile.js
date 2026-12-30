@@ -13,7 +13,7 @@
 
   function fresh() {
     return { v: 1, adBucks: 0, starterOpened: D.starter.map(() => false), owned: {}, deck: { chars: [], mods: [] },
-      unlockAll: false, classicOpening: false, tester: false, avatar: 'C077', story: {}, stats: { wins: 0, losses: 0, draws: 0 }, newCards: [] };
+      unlockAll: false, classicOpening: false, tester: false, avatar: 'C077', story: {}, packs: {}, stats: { wins: 0, losses: 0, draws: 0 }, newCards: [] };
   }
   let P = fresh();
   let storageOk = true;
@@ -28,7 +28,7 @@
   load();
 
   const owns = id => P.unlockAll || (P.owned[id] || 0) > 0;
-  function grant(ids) { for (const id of ids) { P.owned[id] = (P.owned[id] || 0) + 1; if (!P.newCards.includes(id)) P.newCards.push(id); } }
+  function grant(ids) { for (const id of ids) { if (!P.owned[id] && !P.newCards.includes(id)) P.newCards.push(id); P.owned[id] = (P.owned[id] || 0) + 1; } }
 
   function openStarter(i) {
     if (P.starterOpened[i]) return null;
@@ -41,6 +41,47 @@
     }
     save();
     return { characters: pack.characters.slice(), modifiers: pack.modifiers.slice() };
+  }
+
+  /* ---- Store packs. PLAYTEST PRICES, Ad Bucks only (no real money).
+     Every pack = 3 characters + 2 modifiers, all different. `cat`/`min` = guaranteed characters
+     of that category; every other card is an even draw from the whole card list. */
+  const PACKS = [
+    { id: 'basic', name: 'Basic Pack', price: 100 },
+    { id: 'animal', name: 'Animal Pack', price: 150, cat: 'Animal', min: 2 },
+    { id: 'human', name: 'Human Pack', price: 150, cat: 'Human', min: 2 },
+    { id: 'magic', name: 'Magic Pack', price: 150, cat: 'Magic', min: 2 },
+    { id: 'shadow', name: 'Shadow Pack', price: 150, cat: 'Shadow', min: 2 },
+    { id: 'legendary', name: 'Legendary Pack', price: 400, cat: 'Legendary', min: 1 }
+  ];
+  const PACK_CHARS = 3, PACK_MODS = 2;
+  const packDef = id => PACKS.find(p => p.id === id);
+  function draw(pool, n) {
+    const a = pool.slice(), out = [];
+    while (out.length < n && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
+    return out;
+  }
+  function buyPack(id) {
+    const d = packDef(id); if (!d || P.adBucks < d.price) return false;
+    P.adBucks -= d.price; P.packs[id] = (P.packs[id] || 0) + 1; save(); return true;
+  }
+  function openPack(id) {   // the cards are saved before the opening animation, so none can be lost
+    const d = packDef(id); if (!d || !(P.packs[id] > 0)) return null;
+    const all = D.characters.map(c => c.id);
+    const sure = d.cat ? draw(all.filter(c => CHAR[c].category === d.cat), d.min) : [];
+    const characters = sure.concat(draw(all.filter(c => !sure.includes(c)), PACK_CHARS - sure.length));
+    const modifiers = draw(D.modifiers.map(m => m.id), PACK_MODS);
+    const isNew = characters.concat(modifiers).filter(c => !(P.owned[c] > 0));
+    P.packs[id]--; grant(characters.concat(modifiers)); save();
+    return { characters, modifiers, isNew };
+  }
+  // Chance (0-1) that the pack holds at least one Legendary character.
+  function legendaryChance(id) {
+    const d = packDef(id); if (d.cat === 'Legendary') return 1;
+    const L = D.characters.filter(c => c.category === 'Legendary').length;
+    let left = D.characters.length - (d.min || 0), none = 1;
+    for (let i = 0; i < PACK_CHARS - (d.min || 0); i++, left--) none *= (left - L) / left;
+    return 1 - none;
   }
 
   function deckProblems(deck) {
@@ -106,6 +147,7 @@
 
   window.CCProfile = {
     get data() { return P; }, get storageOk() { return storageOk; }, REWARDS, CHAR, MOD,
+    PACKS, packDef, buyPack, openPack, legendaryChance,
     owns, openStarter, deckProblems, setDeck, resetToStarter, recordResult, setUnlockAll, redeemCode, unlockTester, lockTester, setClassicOpening, clearNew, resetProfile,
     setAvatar, storyState, storyStart, storyWin, storyReset,
     starterDone: () => P.starterOpened.every(Boolean),

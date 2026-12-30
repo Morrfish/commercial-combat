@@ -7,7 +7,7 @@
 <link rel="icon" href="assets/favicon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=10">
+<link rel="stylesheet" href="css/game.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -24,7 +24,7 @@
       <button class="btn big" id="btnPacks">Open Starter Packs</button>
       <button class="btn big" id="btnStory">Story Mode</button>
       <button class="btn big" id="btnQuick">Quick Combat</button>
-      <button class="btn" id="btnShowroom">The Showroom</button>
+      <div class="menurow"><button class="btn" id="btnStore">Store</button><button class="btn" id="btnShowroom">The Showroom</button></div>
       <div class="menurow"><button class="btn" id="btnHow">How to Play</button><button class="btn" id="btnRules">Rulebook</button></div>
     </div>
     <p class="title-note"><span id="titleRecord"></span> · Playtest build · v2 rules ·
@@ -40,6 +40,14 @@
       <div class="pack-foot" id="packFoot"></div>
     </div>
     <aside class="side"><div class="detail" id="packDetail"></div></aside>
+  </section>
+
+  <!-- Store: packs for earned Ad Bucks -->
+  <section id="store" class="screen">
+    <header class="topbar"><button class="btn small ghost" id="storeHome">← Menu</button><h2>Store</h2>
+      <div class="wallet"><img src="assets/currency-ad-bucks-64.webp" alt=""><b id="storeBucks">0</b><span>Ad Bucks</span></div></header>
+    <div class="store-grid" id="storeGrid"></div>
+    <p class="store-note">Earn Ad Bucks in Quick Combat: 25 for a win, 10 for a draw, 5 for a loss. Extra copies stay in your collection.</p>
   </section>
 
   <!-- The Showroom -->
@@ -132,16 +140,16 @@
     <iframe id="rbFrame" title="Commercial Combat Rulebook"></iframe>
   </div>
 </div>
-<script src="js/assets.js?v=10"></script>
-<script src="js/data.js?v=10"></script>
-<script src="js/engine.js?v=10"></script>
-<script src="js/cardimages.js?v=10"></script>
-<script src="js/profile.js?v=10"></script>
-<script src="js/cards.js?v=10"></script>
-<script src="js/packs.js?v=10"></script>
-<script src="js/showroom.js?v=10"></script>
-<script src="js/storydata.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
-<script src="js/story.js?v=10"></script>
+<script src="js/assets.js?v=11"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/engine.js?v=11"></script>
+<script src="js/cardimages.js?v=11"></script>
+<script src="js/profile.js?v=11"></script>
+<script src="js/cards.js?v=11"></script>
+<script src="js/packs.js?v=11"></script>
+<script src="js/showroom.js?v=11"></script>
+<script src="js/storydata.js?v=11"></script>
+<script src="js/ui.js?v=11"></script>
+<script src="js/story.js?v=11"></script>
 </body>
 </html>

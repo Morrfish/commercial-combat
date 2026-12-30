@@ -424,3 +424,23 @@ button { font: inherit; color: inherit; }
   .mat .actions { flex-wrap: nowrap; } .mat .actions .btn { padding: 5px 10px; font-size: 12px; }
   .mat .forecast { font-size: 11px; }
 }
+
+/* ---------- store ---------- */
+#store { flex-direction: column; padding: 10px 16px; background: linear-gradient(rgba(10,20,20,.55), rgba(10,20,20,.8)), url(../assets/store-background.webp) center/cover, var(--bg); }
+#store .wallet { position: static; }
+.store-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 12px 0;
+  width: 100%; max-width: 1180px; margin: 0 auto; align-content: safe center; }
+.storepack { --fac: var(--gold); display: grid; grid-template-columns: 108px 1fr; grid-template-rows: 1fr auto; column-gap: 12px; padding: 12px; border-radius: 14px;
+  background: rgba(13,31,31,.9); border: 2px solid var(--fac); }
+.storepack.f-Animal { --fac: var(--animal); } .storepack.f-Human { --fac: var(--human); } .storepack.f-Magic { --fac: var(--magic); }
+.storepack.f-Shadow { --fac: var(--shadow); } .storepack.f-Legendary { --fac: var(--legendary); }
+.storepack > img { grid-row: 1 / 3; width: 100%; align-self: center; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+.spinfo h3 { font-family: 'Bangers', cursive; font-weight: 400; font-size: 24px; letter-spacing: .04em; color: var(--gold2); margin: 0 0 4px; }
+.spinfo p { margin: 0 0 4px; font-size: 13px; line-height: 1.35; } .spinfo .odds { color: var(--muted); }
+.spbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.spbtns .btn { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; }
+.spbtns img { width: 20px; height: 20px; } .spprice { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.store-note { text-align: center; margin: 4px 0; font-size: 13px; text-shadow: 0 1px 3px #000; }
+.newtag.dup { background: #2e4a48; color: var(--ink); }
+@media (max-width: 1000px) { .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; } }
+@media (max-width: 640px) { .store-grid { grid-template-columns: 1fr; } .storepack { grid-template-columns: 84px 1fr; } }

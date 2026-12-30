@@ -36,7 +36,9 @@
   $('btnHow').onclick = howTo;
   $('btnPacks').onclick = () => window.CCPacks.show();
   $('btnShowroom').onclick = () => window.CCShowroom.show();
-  $('packBack').onclick = home;
+  $('btnStore').onclick = () => window.CCPacks.showStore();
+  $('storeHome').onclick = home;
+  $('packBack').onclick = () => window.CCPacks.back();
   $('srBack').onclick = () => window.CCShowroom.leave();
   $('btnOptions').onclick = () => optionsModal();
   $('btnStory').onclick = () => window.CCStory.show();
@@ -123,7 +125,7 @@
       <label class="optrow"><input type="checkbox" id="optUnlock" ${Pr.data.unlockAll ? 'checked' : ''}> Unlock every card in The Showroom (to test deck building)</label>
       <label class="optrow"><input type="checkbox" id="optSkip" ${Pr.data.classicOpening ? 'checked' : ''}> Old opening rule: only the <b>first</b> player skips their opening attack
         <span class="muted small">(Default now: both players skip attacking on their own first turn. Bot tests: 54% vs 42% first-seat wins.)</span></label>
-      <p class="muted small">Ad Bucks per match (playtest values): win ${Pr.REWARDS.win}, draw ${Pr.REWARDS.draw}, loss ${Pr.REWARDS.loss}. Prices and pack odds aren't set yet, so the pack store stays closed.
+      <p class="muted small">Ad Bucks per match (playtest values): win ${Pr.REWARDS.win}, draw ${Pr.REWARDS.draw}, loss ${Pr.REWARDS.loss}. Store prices are playtest values too.
         Coin codes entered above add Ad Bucks (wallet: <b id="optWallet">${Pr.data.adBucks}</b>).</p>` : '');
     const f = el('div', 'foot');
     if (T) {
