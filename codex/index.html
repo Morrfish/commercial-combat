@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat Codex: every Commercial Combat card</title>
+<meta name="description" content="Browse all 435 Commercial Combat cards by category.">
+<link rel="icon" href="../assets/favicon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html" title="Play the game"><img src="../assets/logo.webp" alt="Commercial Combat"></a>
+  <h1>Combat Codex</h1>
+  <a class="play" href="../index.html">Play the game</a>
+</header>
+<nav class="cats" id="cats" aria-label="Card categories"></nav>
+<div class="tools">
+  <input id="q" type="search" placeholder="Search a name, number or ability" aria-label="Search cards">
+  <label>Sort <select id="sort">
+    <option value="num">Number</option><option value="name">Name</option><option value="cost">Cost</option>
+    <option value="atk">Attack</option><option value="def">Defense</option></select></label>
+  <label class="mine" id="mineWrap" hidden><input type="checkbox" id="mine"> Only cards I own</label>
+  <span id="count" role="status"></span>
+</div>
+<div class="wrap">
+  <main id="list"></main>
+  <aside id="viewer" aria-label="Card details"></aside>
+</div>
+<script src="../js/data.js?v=11"></script>
+<script src="codex.js?v=1"></script>
+</body>
+</html>
